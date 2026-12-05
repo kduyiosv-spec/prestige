@@ -12,6 +12,7 @@ import dev.zprestige.prestige.client.setting.impl.FloatSetting;
 import dev.zprestige.prestige.client.util.impl.RandomUtil;
 import java.util.ArrayList;
 import net.minecraft.network.packet.s2c.play.ExplosionS2CPacket;
+import net.minecraft.util.math.Vec3d;
 
 public class Velocity extends Module {
 
@@ -56,8 +57,11 @@ public class Velocity extends Module {
 
     @EventListener
     public void event(PacketReceiveEvent event) {
-        if (event.getPacket() instanceof ExplosionS2CPacket packet && (packet.getPlayerVelocityX() > 0 || packet.getPlayerVelocityY() > 0 || packet.getPlayerVelocityZ() > 0)) {
-            packets.add(packet);
+        if (event.getPacket() instanceof ExplosionS2CPacket packet) {
+            Vec3d knockback = packet.playerKnockback().orElse(Vec3d.ZERO);
+            if (knockback.x > 0 || knockback.y > 0 || knockback.z > 0) {
+                packets.add(packet);
+            }
         }
     }
 }

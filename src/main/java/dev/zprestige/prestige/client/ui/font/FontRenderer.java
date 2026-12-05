@@ -3,6 +3,7 @@ package dev.zprestige.prestige.client.ui.font;
 import com.mojang.blaze3d.systems.RenderSystem;
 import dev.zprestige.prestige.client.Prestige;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gl.ShaderProgramKeys;
 import net.minecraft.client.render.*;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.texture.NativeImageBackedTexture;
@@ -117,12 +118,12 @@ public class FontRenderer {
         NativeImage imgNew = new NativeImage(imageWidth, imageHeight, true);
         for (int x = 0; x < image.getWidth(); x++) {
             for (int y = 0; y < image.getHeight(); y++) {
-                imgNew.setColor(x, y, image.getColor(x, y));
+                imgNew.setColorArgb(x, y, image.getColorArgb(x, y));
             }
         }
 
         image.close();
-        this.resourceLocation = new Identifier("prestige", "font/font.ttf");
+        this.resourceLocation = Identifier.of("prestige", "font/font.ttf");
         applyTexture(resourceLocation, imgNew);
     }
 
@@ -167,22 +168,19 @@ public class FontRenderer {
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         RenderSystem.setShaderTexture(0, this.resourceLocation);
-        Tessellator tessellator = Tessellator.getInstance();
-        BufferBuilder bufferBuilder = tessellator.getBuffer();
         RenderSystem.setShaderColor((float)color.getRed() / 255.0f, (float)color.getGreen() / 255.0f, (float)color.getBlue() / 255.0f, (float)color.getAlpha() / 255.0f);
-        RenderSystem.setShader(GameRenderer::getPositionTexProgram);
-        bufferBuilder.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE);
+        RenderSystem.setShader(ShaderProgramKeys.POSITION_TEX);
+        BufferBuilder bufferBuilder = Tessellator.getInstance().begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE);
         for (int i = 0; i < text.length(); i++) {
             try {
                 char c = text.charAt(i);
-                drawChar(matrixStack, c, x, y);
+                drawChar(matrixStack, bufferBuilder, c, x, y);
                 x += getStringWidth(Character.toString(c)) * 2.0F;
             } catch (ArrayIndexOutOfBoundsException ignored) {
 
             }
         }
-        //bufferBuilder.end();
-        tessellator.draw();
+        BufferRenderer.drawWithGlobalProgram(bufferBuilder.end());
         RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
     }
 
@@ -198,19 +196,17 @@ public class FontRenderer {
         return this.metrics.getStringBounds(text, this.graphics);
     }
 
-    private void drawChar(MatrixStack matrixStack, char character, float x, float y) throws ArrayIndexOutOfBoundsException {
+    private void drawChar(MatrixStack matrixStack, BufferBuilder bufferBuilder, char character, float x, float y) throws ArrayIndexOutOfBoundsException {
         Rectangle2D bounds = this.metrics.getStringBounds(Character.toString(character), this.graphics);
-        drawTexturedModalRect(matrixStack, x, y, this.xPos[(character - this.startChar)], this.yPos[(character - this.startChar)], (float) bounds.getWidth(), (float) bounds.getHeight() + this.metrics.getMaxDescent() + 1.0F);
+        drawTexturedModalRect(matrixStack, bufferBuilder, x, y, this.xPos[(character - this.startChar)], this.yPos[(character - this.startChar)], (float) bounds.getWidth(), (float) bounds.getHeight() + this.metrics.getMaxDescent() + 1.0F);
     }
 
-    private void drawTexturedModalRect(MatrixStack matrixStack, float x, float y, float u, float v, float width, float height) {
+    private void drawTexturedModalRect(MatrixStack matrixStack, BufferBuilder bufferBuilder, float x, float y, float u, float v, float width, float height) {
         Matrix4f matrix4f = matrixStack.peek().getPositionMatrix();
         float scale = 0.0039063F;
-        Tessellator tessellator = Tessellator.getInstance();
-        BufferBuilder bufferBuilder = tessellator.getBuffer();
-        bufferBuilder.vertex(matrix4f, x + 0.0F, y + height, 0.0f).texture((u + 0.0F) * scale, (v + height) * scale).next();
-        bufferBuilder.vertex(matrix4f, x + width, y + height, 0.0f).texture((u + width) * scale, (v + height) * scale).next();
-        bufferBuilder.vertex(matrix4f, x + width, y + 0.0F, 0.0f).texture((u + width) * scale, (v + 0.0F) * scale).next();
-        bufferBuilder.vertex(matrix4f, x + 0.0F, y + 0.0F, 0.0f).texture((u + 0.0F) * scale, (v + 0.0F) * scale).next();
+        bufferBuilder.vertex(matrix4f, x + 0.0F, y + height, 0.0f).texture((u + 0.0F) * scale, (v + height) * scale);
+        bufferBuilder.vertex(matrix4f, x + width, y + height, 0.0f).texture((u + width) * scale, (v + height) * scale);
+        bufferBuilder.vertex(matrix4f, x + width, y + 0.0F, 0.0f).texture((u + width) * scale, (v + 0.0F) * scale);
+        bufferBuilder.vertex(matrix4f, x + 0.0F, y + 0.0F, 0.0f).texture((u + 0.0F) * scale, (v + 0.0F) * scale);
     }
 }

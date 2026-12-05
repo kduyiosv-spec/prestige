@@ -9,6 +9,7 @@ import net.minecraft.block.AirBlock;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.enchantment.Enchantments;
 import net.minecraft.item.ItemStack;
+import net.minecraft.registry.RegistryKeys;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 
@@ -36,7 +37,7 @@ public class AutoTool extends Module {
         for (int i = 0; i < 9; i++) {
             ItemStack itemStack = getMc().player.getInventory().getStack(i);
             if (!itemStack.isEmpty() && itemStack.getMaxDamage() - itemStack.getDamage() > 10) {
-                float f = EnchantmentHelper.getLevel(Enchantments.EFFICIENCY, itemStack);
+                float f = EnchantmentHelper.getLevel(getMc().world.getRegistryManager().getOrThrow(RegistryKeys.ENCHANTMENT).getOrThrow(Enchantments.EFFICIENCY), itemStack);
                 float f2 = itemStack.getMiningSpeedMultiplier(getMc().world.getBlockState(blockPos));
                 if (getMc().world.getBlockState(blockPos).getBlock() instanceof AirBlock) {
                     return -1;

@@ -15,7 +15,7 @@ import net.minecraft.util.Identifier;
 import org.lwjgl.opengl.GL11;
 
 public class TabSocial extends Drawable implements MC {
-    public Identifier social = new Identifier("prestige", "icons/other/social.png");
+    public Identifier social = Identifier.of("prestige", "icons/other/social.png");
     public String search = "";
     public int status = -1;
     public boolean isTyping;
@@ -142,7 +142,7 @@ public class TabSocial extends Drawable implements MC {
         float f5 = 15;
         RenderUtil.renderRoundedRect(f, f2, f + f3, f2 + f5, RenderUtil.getColor(1, f4), 5);
         RenderUtil.renderRoundedRectOutline(f, f2, f + f3, f2 + f5, RenderUtil.getColor(-3, f4), 5);
-        RenderUtil.renderTexturedQuad(playerListEntry.getSkinTexture(), f + 2.5f, f2 + 2.5f, 0, 10, 10, 10, 10, 80, 80);
+        RenderUtil.renderTexturedQuad(playerListEntry.getSkinTextures().texture(), f + 2.5f, f2 + 2.5f, 0, 10, 10, 10, 10, 80, 80);
         RenderUtil.renderRoundedRectOutline(f + 2.5f, f2 + 2.5f, f + 12.5f, f2 + 12.5f, RenderUtil.getColor(-5, f4), 0);
         RenderUtil.renderRoundedRect(f + f3 - 12.5f, f2 + 2.5f, f + f3 - 2.5f, f2 + f5 - 2.5f, RenderUtil.getColor(0, f4), 2);
         RenderUtil.renderRoundedRectOutline(f + f3 - 12.5f, f2 + 2.5f, f + f3 - 2.5f, f2 + f5 - 2.5f, RenderUtil.getColor(-3, f4), 2);

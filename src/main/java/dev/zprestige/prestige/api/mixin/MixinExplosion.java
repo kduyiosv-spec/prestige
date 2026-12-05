@@ -1,6 +1,7 @@
 package dev.zprestige.prestige.api.mixin;
 
 import dev.zprestige.prestige.api.interfaces.IExplosion;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.entity.Entity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.Vec3d;
@@ -11,7 +12,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
 @Mixin(ExplosionImpl.class)
-public abstract class MixinExplosionImpl implements IExplosion {
+public abstract class MixinExplosion implements IExplosion {
 
     // === Accessors for private final fields in ExplosionImpl ===
     @Accessor("power")
@@ -35,7 +36,7 @@ public abstract class MixinExplosionImpl implements IExplosion {
     // === IExplosion implementation ===
     @Override
     public void set(Vec3d vec3d, float f, boolean bl) {
-        setWorld(MinecraftClient.getInstance().world);
+        setWorld(null);
         setPos(vec3d);
         setPower(f);
         setCreateFire(bl);

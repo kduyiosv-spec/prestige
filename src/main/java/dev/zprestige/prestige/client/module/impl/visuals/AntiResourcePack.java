@@ -8,6 +8,8 @@ import dev.zprestige.prestige.client.util.impl.PacketUtil;
 import net.minecraft.network.packet.c2s.common.ResourcePackStatusC2SPacket;
 import net.minecraft.network.packet.s2c.common.ResourcePackSendS2CPacket;
 
+import java.util.UUID;
+
 public class AntiResourcePack extends Module {
 
     public AntiResourcePack() {
@@ -18,8 +20,8 @@ public class AntiResourcePack extends Module {
     public void event(PacketReceiveEvent event) {
         if (event.getPacket() instanceof ResourcePackSendS2CPacket) {
             event.setCancelled();
-            PacketUtil.INSTANCE.sendPacket(new ResourcePackStatusC2SPacket(ResourcePackStatusC2SPacket.Status.ACCEPTED));
-            PacketUtil.INSTANCE.sendPacket(new ResourcePackStatusC2SPacket(ResourcePackStatusC2SPacket.Status.SUCCESSFULLY_LOADED));
+            PacketUtil.INSTANCE.sendPacket(new ResourcePackStatusC2SPacket(UUID.randomUUID(), ResourcePackStatusC2SPacket.Status.ACCEPTED));
+            PacketUtil.INSTANCE.sendPacket(new ResourcePackStatusC2SPacket(UUID.randomUUID(), ResourcePackStatusC2SPacket.Status.SUCCESSFULLY_LOADED));
         }
     }
 }

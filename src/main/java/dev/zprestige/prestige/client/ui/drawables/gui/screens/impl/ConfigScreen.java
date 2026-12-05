@@ -28,7 +28,7 @@ public class ConfigScreen extends DrawableScreen {
     public CustomTextField description;
     public ModeSetting mode;
     public ModeButton modeButton;
-    public Identifier logo = new Identifier("prestige", "icons/logo.png");
+    public Identifier logo = Identifier.of("prestige", "icons/logo.png");
     public static ArrayList<ConfigButton> configComponents = new ArrayList<>();
     public static float maxY;
     public static float minY;
@@ -188,9 +188,9 @@ public class ConfigScreen extends DrawableScreen {
         return false;
     }
 
-    public boolean mouseScrolled(double d, double d2, double d3) {
+    public boolean mouseScrolled(double d, double d2, double d3, double d4) {
         scroll += (float) (d3 * 20);
-        return super.mouseScrolled(d, d2, d3);
+        return super.mouseScrolled(d, d2, d3, d4);
     }
 
     public boolean charTyped(char c, int n) {

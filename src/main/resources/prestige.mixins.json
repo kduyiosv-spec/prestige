@@ -36,7 +36,6 @@
     "MixinPlayerEntity",
     "MixinRaycastContext",
     "MixinScreen",
-    "MixinShaderProgram",
     "MixinTextVisitFactory",
     "MixinVec3d",
     "TitleScreenMixin",

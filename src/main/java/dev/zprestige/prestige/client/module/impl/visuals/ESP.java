@@ -23,7 +23,7 @@ import java.awt.Color;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
-import net.minecraft.client.render.WorldRenderer.BlockBreakingInfo;
+import net.minecraft.entity.player.BlockBreakingInfo;
 import net.minecraft.client.render.Frustum;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.Entity;
@@ -120,15 +120,15 @@ public class ESP extends Module {
             AntiBotManager antiBotManager = Prestige.Companion.getAntiBotManager();
             if (antiBotManager.isNotBot(player)) {
                 if (this.frustrum != null) {
-                    if (!frustrum.isVisible(player.getVisibilityBoundingBox())) continue;
+                    if (!frustrum.isVisible(player.getBoundingBox())) continue;
                 }
-                String string = player.getEntityName();
+                String string = player.getName().getString();
                 Color color;
                 if (Prestige.Companion.getSocialsManager().isFriend(string)) {
                     color = new Color(0, 255, 255);
                 } else {
                     Color themeColor = Prestige.Companion.getModuleManager().getMenu().getColor().getObject();
-                    color = Prestige.Companion.getSocialsManager().isEnemy(player.getEntityName()) ? new Color(255, 0, 0) : new Color(themeColor.getRed(), themeColor.getGreen(), themeColor.getBlue(), 100);
+                    color = Prestige.Companion.getSocialsManager().isEnemy(player.getName().getString()) ? new Color(255, 0, 0) : new Color(themeColor.getRed(), themeColor.getGreen(), themeColor.getBlue(), 100);
                 }
                 Vec3d pos = RenderUtil.getEntityPos(player);
                 RenderUtil.setCameraAction();
@@ -200,10 +200,10 @@ public class ESP extends Module {
                         Entity entity = getMc().world.getEntityById(entry.getValue().getActorId());
                         if (entity != null) {
                             FontRenderer font = Prestige.Companion.getFontManager().getFontRenderer();
-                            String string = entity.getEntityName() + " " + (int) (f * 100) + "%";
-                            font.drawString(entity.getEntityName(), -font.getStringWidth(string) / 2, -font.getStringHeight() / 2, themeColor);
+                            String string = entity.getName().getString() + " " + (int) (f * 100) + "%";
+                            font.drawString(entity.getName().getString(), -font.getStringWidth(string) / 2, -font.getStringHeight() / 2, themeColor);
                             String string2 = (int) (f * 100) + "%";
-                            font.drawString(string2, -font.getStringWidth(string) / 2 + font.getStringWidth(entity.getEntityName()) / 2 - font.getStringWidth(string2) / 2, font.getStringHeight() / 2, themeColor);
+                            font.drawString(string2, -font.getStringWidth(string) / 2 + font.getStringWidth(entity.getName().getString()) / 2 - font.getStringWidth(string2) / 2, font.getStringHeight() / 2, themeColor);
                         }
                         RenderSystem.enableDepthTest();
                         matrixStack.pop();
@@ -287,13 +287,11 @@ public class ESP extends Module {
     private void setMatrix(MatrixStack matrixStack) {
         Entity entity = getMc().cameraEntity;
         if (entity instanceof PlayerEntity player) {
-            float f = getMc().getTickDelta();
-            float f2 = entity.horizontalSpeed - entity.prevHorizontalSpeed;
-            float f3 = -(entity.horizontalSpeed + f2 * f);
-            float f4 = MathHelper.lerp(f, player.prevStrideDistance, player.strideDistance);
-            matrixStack.translate(-((MathHelper.sin(f3 * (float)Math.PI) * f4) * 0.5), Math.abs(MathHelper.cos(f3 * (float)Math.PI) * f4), 0.0);
-            matrixStack.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(MathHelper.sin(f3 * (float)Math.PI) * f4 * 3));
-            matrixStack.multiply(RotationAxis.POSITIVE_X.rotationDegrees(Math.abs(MathHelper.cos(f3 * (float)Math.PI - 0.2f) * f4) * 5));
+            float f = player.limbAnimator.getPos(getMc().getRenderTickCounter().getTickDelta(true));
+            float f2 = player.limbAnimator.getSpeed(getMc().getRenderTickCounter().getTickDelta(true));
+            matrixStack.translate(-(MathHelper.sin(f * (float)Math.PI) * f2) * 0.5, Math.abs(MathHelper.cos(f * (float)Math.PI) * f2), 0.0);
+            matrixStack.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(MathHelper.sin(f * (float)Math.PI) * f2 * 3));
+            matrixStack.multiply(RotationAxis.POSITIVE_X.rotationDegrees(Math.abs(MathHelper.cos(f * (float)Math.PI - 0.2f) * f2) * 5));
         }
     }
 

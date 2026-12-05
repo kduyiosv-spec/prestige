@@ -26,8 +26,8 @@ import java.util.ArrayList;
 public class Interface extends DrawableScreen implements MC {
 
     public ArrayList<Drawable> tabs = new ArrayList<>();
-    public Identifier socialImage = new Identifier("prestige", "icons/other/social.png");
-    public Identifier searchImage = new Identifier("prestige", "icons/search.png");
+    public Identifier socialImage = Identifier.of("prestige", "icons/other/social.png");
+    public Identifier searchImage = Identifier.of("prestige", "icons/search.png");
     public TabSocial field842;
     public static String search = "";
     public boolean notLoaded = true;
@@ -200,9 +200,9 @@ public class Interface extends DrawableScreen implements MC {
     }
 
     @Override
-    public boolean mouseScrolled(double d, double d2, double d3) {
+    public boolean mouseScrolled(double d, double d2, double d3, double d4) {
         scroll += (float)d3 * 10;
-        return super.mouseScrolled(d, d2, d3);
+        return super.mouseScrolled(d, d2, d3, d4);
     }
 
     String typingIcon() {

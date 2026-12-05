@@ -1,0 +1,13 @@
+# Gradle
+build/
+.gradle/
+!gradle/wrapper/gradle-wrapper.jar
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Fabric / Minecraft
+run/
+remappedSrc/

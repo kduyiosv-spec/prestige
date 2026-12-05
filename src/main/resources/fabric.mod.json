@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "prestige",
-  "name": "",
+  "name": "Prestige",
   "version": "0.1",
   "environment": "*",
   "entrypoints": {
@@ -16,7 +16,7 @@
   "depends": {
     "fabricloader": ">=0.14.14",
     "fabric-api": "*",
-    "minecraft": "~1.20",
-    "java": ">=17"
+    "minecraft": "~1.21",
+    "java": ">=21"
   }
 }

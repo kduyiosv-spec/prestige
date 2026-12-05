@@ -27,7 +27,7 @@ public class GradientGlowShader extends GlProgram {
     public Framebuffer input;
 
     public GradientGlowShader() {
-        super(new Identifier("prestige", "gradientglow"), VertexFormats.POSITION);
+        super(Identifier.of("prestige", "gradientglow"), VertexFormats.POSITION);
         Prestige.Companion.getEventBus().registerListener(this);
     }
 
@@ -57,7 +57,7 @@ public class GradientGlowShader extends GlProgram {
         if (input == null) {
             return;
         }
-        input.resize(event.getWindow().getFramebufferWidth(), event.getWindow().getFramebufferHeight(), MinecraftClient.IS_SYSTEM_MAC);
+        input.resize(event.getWindow().getFramebufferWidth(), event.getWindow().getFramebufferHeight());
     }
 
     protected void setup() {
@@ -70,6 +70,6 @@ public class GradientGlowShader extends GlProgram {
         color3 = findUniform("color3");
         color4 = findUniform("color4");
         Window window = MinecraftClient.getInstance().getWindow();
-        input = new SimpleFramebuffer(window.getFramebufferWidth(), window.getFramebufferHeight(), false, MinecraftClient.IS_SYSTEM_MAC);
+        input = new SimpleFramebuffer(window.getFramebufferWidth(), window.getFramebufferHeight(), false);
     }
 }

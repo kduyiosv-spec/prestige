@@ -1,6 +1,7 @@
 package dev.zprestige.prestige.client.util.impl;
 
 import com.mojang.blaze3d.systems.RenderSystem;
+import net.minecraft.client.gl.ShaderProgramKeys;
 import dev.zprestige.prestige.client.shader.impl.GradientGlowShader;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.Screen;
@@ -31,10 +32,9 @@ public class RenderUtil {
         matrixStack.scale(f3, f3, 1);
         RenderHelper.getContext().drawItem(itemStack, (int)(f / f3), (int)(f2 / f3));
         if (bl) {
-            RenderHelper.getContext().drawItemInSlot(MinecraftClient.getInstance().textRenderer, itemStack, (int)(f / f3), (int)(f2 / f3));
+            RenderHelper.getContext().drawStackOverlay(MinecraftClient.getInstance().textRenderer, itemStack, (int)(f / f3), (int)(f2 / f3));
         }
         matrixStack.pop();
-        RenderSystem.applyModelViewMatrix();
         RenderSystem.enableDepthTest();
     }
 
@@ -45,15 +45,13 @@ public class RenderUtil {
         RenderSystem.defaultBlendFunc();
         RenderSystem.disableDepthTest();
         RenderSystem.setShaderColor((float)color.getRed() / 255, (float)color.getGreen() / 255, (float)color.getBlue() / 255, (float)color.getAlpha() / 255);
-        RenderSystem.setShader(GameRenderer::getPositionProgram);
-        Tessellator tessellator = Tessellator.getInstance();
-        BufferBuilder bufferBuilder = tessellator.getBuffer();
-        bufferBuilder.begin(VertexFormat.DrawMode.DEBUG_LINES, VertexFormats.POSITION);
+        RenderSystem.setShader(ShaderProgramKeys.POSITION);
+        BufferBuilder bufferBuilder = Tessellator.getInstance().begin(VertexFormat.DrawMode.DEBUG_LINES, VertexFormats.POSITION);
         for (int i = 0; i < 360; i++) {
-            bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), (float)(f + Math.sin(i * Math.PI / 180) * f3), (float)(f2 + Math.cos(i * Math.PI / 180) * f3), 0).next();
+            bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), (float)(f + Math.sin(i * Math.PI / 180) * f3), (float)(f2 + Math.cos(i * Math.PI / 180) * f3), 0);
         }
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f, f2, 0).next();
-        tessellator.draw();
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f, f2, 0);
+        BufferRenderer.drawWithGlobalProgram(bufferBuilder.end());
         RenderSystem.setShaderColor(1, 1, 1, 1);
         RenderSystem.enableDepthTest();
         RenderSystem.disableBlend();
@@ -72,17 +70,15 @@ public class RenderUtil {
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         matrixStack.translate(f, f2, 0.0);
-        RenderSystem.setShader(GameRenderer::getPositionTexProgram);
+        RenderSystem.setShader(ShaderProgramKeys.POSITION_TEX);
         RenderSystem.setShaderTexture(0, identifier);
         RenderSystem.enableDepthTest();
-        Tessellator tessellator = Tessellator.getInstance();
-        BufferBuilder bufferBuilder = tessellator.getBuffer();
-        bufferBuilder.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE);
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), 0, 0, 0).texture(0, 0).next();
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), 0, f4, 0).texture(0, 1).next();
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f3, f4, 0).texture(1, 1).next();
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f3, 0, 0).texture(1, 0).next();
-        tessellator.draw();
+        BufferBuilder bufferBuilder = Tessellator.getInstance().begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), 0, 0, 0).texture(0, 0);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), 0, f4, 0).texture(0, 1);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f3, f4, 0).texture(1, 1);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f3, 0, 0).texture(1, 0);
+        BufferRenderer.drawWithGlobalProgram(bufferBuilder.end());
         RenderSystem.setShaderColor(1, 1, 1, 1);
         RenderSystem.disableBlend();
         matrixStack.pop();
@@ -94,15 +90,13 @@ public class RenderUtil {
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         RenderSystem.setShaderColor((float)color.getRed() / 255, (float)color.getGreen() / 255, (float)color.getBlue() / 255, (float)color.getAlpha() / 255);
-        RenderSystem.setShader(GameRenderer::getPositionProgram);
-        Tessellator tessellator = Tessellator.getInstance();
-        BufferBuilder bufferBuilder = tessellator.getBuffer();
-        bufferBuilder.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION);
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f, f2, 0).next();
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f, f4, 0).next();
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f3, f4, 0).next();
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f3, f2, 0).next();
-        tessellator.draw();
+        RenderSystem.setShader(ShaderProgramKeys.POSITION);
+        BufferBuilder bufferBuilder = Tessellator.getInstance().begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f, f2, 0);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f, f4, 0);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f3, f4, 0);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f3, f2, 0);
+        BufferRenderer.drawWithGlobalProgram(bufferBuilder.end());
         RenderSystem.setShaderColor(1, 1, 1, 1);
         RenderSystem.disableBlend();
         matrixStack.pop();
@@ -111,7 +105,7 @@ public class RenderUtil {
     public static void renderTexturedQuad(Identifier identifier, float f, float f2, float f3, float f4, float f5, int n, int n2, int n3, int n4) {
         MatrixStack matrixStack = RenderHelper.getMatrixStack();
         matrixStack.push();
-        RenderSystem.setShader(GameRenderer::getPositionTexProgram);
+        RenderSystem.setShader(ShaderProgramKeys.POSITION_TEX);
         RenderSystem.setShaderTexture(0, identifier);
         RenderSystem.enableDepthTest();
         renderTexturedQuad(f, f + (float)n, f2, f2 + (float)n2, f3, n, n2, f4, f5, n3, n4);
@@ -125,16 +119,13 @@ public class RenderUtil {
     }
 
     private static void renderTexturedQuad(Matrix4f matrix4f, float f, float f2, float f3, float f4, float f5, float f6, float f7, float f8, float f9) {
-        RenderSystem.setShader(GameRenderer::getPositionTexProgram);
-        Tessellator tessellator = Tessellator.getInstance();
-        BufferBuilder bufferBuilder = tessellator.getBuffer();
-        bufferBuilder.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE);
-        bufferBuilder.vertex(matrix4f, f, f4, f5).texture(f6, f9).next();
-        bufferBuilder.vertex(matrix4f, f2, f4, f5).texture(f7, f9).next();
-        bufferBuilder.vertex(matrix4f, f2, f3, f5).texture(f7, f8).next();
-        bufferBuilder.vertex(matrix4f, f, f3, f5).texture(f6, f8).next();
-        bufferBuilder.clear();
-        tessellator.draw();
+        RenderSystem.setShader(ShaderProgramKeys.POSITION_TEX);
+        BufferBuilder bufferBuilder = Tessellator.getInstance().begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE);
+        bufferBuilder.vertex(matrix4f, f, f4, f5).texture(f6, f9);
+        bufferBuilder.vertex(matrix4f, f2, f4, f5).texture(f7, f9);
+        bufferBuilder.vertex(matrix4f, f2, f3, f5).texture(f7, f8);
+        bufferBuilder.vertex(matrix4f, f, f3, f5).texture(f6, f8);
+        BufferRenderer.drawWithGlobalProgram(bufferBuilder.end());
     }
 
     public static void renderColoredQuad(float f, float f2, float f3, float f4, boolean bl, boolean bl2, boolean bl3, boolean bl4, float f5) {
@@ -149,15 +140,13 @@ public class RenderUtil {
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         RenderSystem.disableDepthTest();
-        RenderSystem.setShader(GameRenderer::getPositionColorProgram);
-        Tessellator tessellator = Tessellator.getInstance();
-        BufferBuilder bufferBuilder = tessellator.getBuffer();
-        bufferBuilder.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f, f2, 0).color((float)topLeft.getRed() / 255, (float)topLeft.getGreen() / 255, (float)topLeft.getBlue() / 255, (float)topLeft.getAlpha() / 255).next();
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f, f4, 0).color((float)bottomLeft.getRed() / 255, (float)bottomLeft.getGreen() / 255, (float)bottomLeft.getBlue() / 255, (float)bottomLeft.getAlpha() / 255).next();
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f3, f4, 0).color((float)bottomRight.getRed() / 255, (float)bottomRight.getGreen() / 255, (float)bottomRight.getBlue() / 255, (float)bottomRight.getAlpha() / 255).next();
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f3, f2, 0).color((float)topRight.getRed() / 255, (float)topRight.getGreen() / 255, (float)topRight.getBlue() / 255, (float)topRight.getAlpha() / 255).next();
-        tessellator.draw();
+        RenderSystem.setShader(ShaderProgramKeys.POSITION_COLOR);
+        BufferBuilder bufferBuilder = Tessellator.getInstance().begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f, f2, 0).color((float)topLeft.getRed() / 255, (float)topLeft.getGreen() / 255, (float)topLeft.getBlue() / 255, (float)topLeft.getAlpha() / 255);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f, f4, 0).color((float)bottomLeft.getRed() / 255, (float)bottomLeft.getGreen() / 255, (float)bottomLeft.getBlue() / 255, (float)bottomLeft.getAlpha() / 255);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f3, f4, 0).color((float)bottomRight.getRed() / 255, (float)bottomRight.getGreen() / 255, (float)bottomRight.getBlue() / 255, (float)bottomRight.getAlpha() / 255);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f3, f2, 0).color((float)topRight.getRed() / 255, (float)topRight.getGreen() / 255, (float)topRight.getBlue() / 255, (float)topRight.getAlpha() / 255);
+        BufferRenderer.drawWithGlobalProgram(bufferBuilder.end());
         RenderSystem.setShaderColor(1, 1, 1, 1);
         RenderSystem.enableDepthTest();
         RenderSystem.disableBlend();
@@ -175,23 +164,21 @@ public class RenderUtil {
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         RenderSystem.setShaderColor((float)color.getRed() / 255, (float)color.getGreen() / 255, (float)color.getBlue() / 255, (float)color.getAlpha() / 255);
-        RenderSystem.setShader(GameRenderer::getPositionProgram);
-        Tessellator tessellator = Tessellator.getInstance();
-        BufferBuilder bufferBuilder = tessellator.getBuffer();
-        bufferBuilder.begin(drawMode, VertexFormats.POSITION);
+        RenderSystem.setShader(ShaderProgramKeys.POSITION);
+        BufferBuilder bufferBuilder = Tessellator.getInstance().begin(drawMode, VertexFormats.POSITION);
         for (int i = 0; i < 90; i++) {
-            bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), (float)((f + f5) + Math.sin(i * d / 180) * f5 * -1), (float)((f2 + f5) + Math.cos(i * d / 180) * f5 * -1), 0).next();
+            bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), (float)((f + f5) + Math.sin(i * d / 180) * f5 * -1), (float)((f2 + f5) + Math.cos(i * d / 180) * f5 * -1), 0);
         }
         for (int i = 90; i < 180; i++) {
-            bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), (float)((f + f5) + Math.sin(i * d / 180) * f5 * (double)-1), (float)((f4 - f5) + Math.cos(i * d / 180) * f5 * -1), 0).next();
+            bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), (float)((f + f5) + Math.sin(i * d / 180) * f5 * (double)-1), (float)((f4 - f5) + Math.cos(i * d / 180) * f5 * -1), 0);
         }
         for (int i = 0; i < 90; i++) {
-            bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), (float)((f3 - f5) + Math.sin(i * d / 180) * f5), (float)((f4 - f5) + Math.cos(i * d / 180) * f5), 0).next();
+            bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), (float)((f3 - f5) + Math.sin(i * d / 180) * f5), (float)((f4 - f5) + Math.cos(i * d / 180) * f5), 0);
         }
         for (int i = 90; i < 180; i++) {
-            bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), (float)((f3 - f5) + Math.sin(i * d / 180) * f5), (float)((f2 + f5) + Math.cos(i * d / 180) * f5), 0).next();
+            bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), (float)((f3 - f5) + Math.sin(i * d / 180) * f5), (float)((f2 + f5) + Math.cos(i * d / 180) * f5), 0);
         }
-        tessellator.draw();
+        BufferRenderer.drawWithGlobalProgram(bufferBuilder.end());
         RenderSystem.setShaderColor(1, 1, 1, 1);
         RenderSystem.disableBlend();
         matrixStack.pop();
@@ -204,23 +191,21 @@ public class RenderUtil {
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         GL11.glLineWidth(0.1f);
-        RenderSystem.setShader(GameRenderer::getPositionColorProgram);
-        Tessellator tessellator = Tessellator.getInstance();
-        BufferBuilder bufferBuilder = tessellator.getBuffer();
-        bufferBuilder.begin(VertexFormat.DrawMode.TRIANGLE_FAN, VertexFormats.POSITION_COLOR);
+        RenderSystem.setShader(ShaderProgramKeys.POSITION_COLOR);
+        BufferBuilder bufferBuilder = Tessellator.getInstance().begin(VertexFormat.DrawMode.TRIANGLE_FAN, VertexFormats.POSITION_COLOR);
         for (int i = 0; i < 90; i++) {
-            bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), (float)((f + f5) + Math.sin(i * d / 180) * f5 * -1), (float)((f2 + f5) + Math.cos(i * d / 180) * f5 * -1), 0).color((float)topLeft.getRed() / 255, (float)topLeft.getGreen() / 255, (float)topLeft.getBlue() / 255, (float)topLeft.getAlpha() / 255).next();
+            bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), (float)((f + f5) + Math.sin(i * d / 180) * f5 * -1), (float)((f2 + f5) + Math.cos(i * d / 180) * f5 * -1), 0).color((float)topLeft.getRed() / 255, (float)topLeft.getGreen() / 255, (float)topLeft.getBlue() / 255, (float)topLeft.getAlpha() / 255);
         }
         for (int i = 90; i < 180; i++) {
-            bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), (float)((f + f5) + Math.sin(i * d / 180) * f5 * (double)-1), (float)((f4 - f5) + Math.cos(i * d / 180) * f5 * -1), 0).color((float)bottomLeft.getRed() / 255, (float)bottomLeft.getGreen() / 255, (float)bottomLeft.getBlue() / 255, (float)bottomLeft.getAlpha() / 255).next();
+            bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), (float)((f + f5) + Math.sin(i * d / 180) * f5 * (double)-1), (float)((f4 - f5) + Math.cos(i * d / 180) * f5 * -1), 0).color((float)bottomLeft.getRed() / 255, (float)bottomLeft.getGreen() / 255, (float)bottomLeft.getBlue() / 255, (float)bottomLeft.getAlpha() / 255);
         }
         for (int i = 0; i < 90; i++) {
-            bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), (float)((f3 - f5) + Math.sin(i * d / 180) * f5), (float)((f4 - f5) + Math.cos(i * d / 180) * f5), 0).color((float)bottomRight.getRed() / 255, (float)bottomRight.getGreen() / 255, (float)bottomRight.getBlue() / 255, (float)bottomRight.getAlpha() / 255).next();
+            bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), (float)((f3 - f5) + Math.sin(i * d / 180) * f5), (float)((f4 - f5) + Math.cos(i * d / 180) * f5), 0).color((float)bottomRight.getRed() / 255, (float)bottomRight.getGreen() / 255, (float)bottomRight.getBlue() / 255, (float)bottomRight.getAlpha() / 255);
         }
         for (int i = 90; i < 180; i++) {
-            bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), (float)((f3 - f5) + Math.sin(i * d / 180) * f5), (float)((f2 + f5) + Math.cos(i * d / 180) * f5), 0).color((float)topRight.getRed() / 255, (float)topRight.getGreen() / 255, (float)topRight.getBlue() / 255, (float)topRight.getAlpha() / 255).next();
+            bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), (float)((f3 - f5) + Math.sin(i * d / 180) * f5), (float)((f2 + f5) + Math.cos(i * d / 180) * f5), 0).color((float)topRight.getRed() / 255, (float)topRight.getGreen() / 255, (float)topRight.getBlue() / 255, (float)topRight.getAlpha() / 255);
         }
-        tessellator.draw();
+        BufferRenderer.drawWithGlobalProgram(bufferBuilder.end());
         RenderSystem.setShaderColor(1, 1, 1, 1);
         RenderSystem.disableBlend();
         matrixStack.pop();
@@ -235,23 +220,21 @@ public class RenderUtil {
         Color color3 = new Color((float)color.getRed() / 255.0f, (float)color.getGreen() / 255.0f, (float)color.getBlue() / 255.0f, f5);
         Color color4 = new Color(0, 0, 0, 0);
         Color color5 = new Color(0, 0, 0, f5);
-        RenderSystem.setShader(GameRenderer::getPositionColorProgram);
-        Tessellator tessellator = Tessellator.getInstance();
-        BufferBuilder bufferBuilder = tessellator.getBuffer();
-        bufferBuilder.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f, f2, 0).color((float)color2.getRed() / 255, (float)color2.getGreen() / 255, (float)color2.getBlue() / 255, (float)color2.getAlpha() / 255).next();
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f, f4, 0).color((float)color2.getRed() / 255, (float)color2.getGreen() / 255, (float)color2.getBlue() / 255, (float)color2.getAlpha() / 255).next();
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f3, f4, 0).color((float)color3.getRed() / 255, (float)color3.getGreen() / 255, (float)color3.getBlue() / 255, (float)color3.getAlpha() / 255).next();
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f3, f2, 0).color((float)color3.getRed() / 255, (float)color3.getGreen() / 255, (float)color3.getBlue() / 255, (float)color3.getAlpha() / 255).next();
-        tessellator.draw();
+        RenderSystem.setShader(ShaderProgramKeys.POSITION_COLOR);
+        BufferBuilder bufferBuilder = Tessellator.getInstance().begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f, f2, 0).color((float)color2.getRed() / 255, (float)color2.getGreen() / 255, (float)color2.getBlue() / 255, (float)color2.getAlpha() / 255);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f, f4, 0).color((float)color2.getRed() / 255, (float)color2.getGreen() / 255, (float)color2.getBlue() / 255, (float)color2.getAlpha() / 255);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f3, f4, 0).color((float)color3.getRed() / 255, (float)color3.getGreen() / 255, (float)color3.getBlue() / 255, (float)color3.getAlpha() / 255);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f3, f2, 0).color((float)color3.getRed() / 255, (float)color3.getGreen() / 255, (float)color3.getBlue() / 255, (float)color3.getAlpha() / 255);
+        BufferRenderer.drawWithGlobalProgram(bufferBuilder.end());
         RenderSystem.disableDepthTest();
-        RenderSystem.setShader(GameRenderer::getPositionColorProgram);
-        bufferBuilder.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f, f2, 0).color((float)color4.getRed() / 255, (float)color4.getGreen() / 255, (float)color4.getBlue() / 255, (float)color4.getAlpha() / 255).next();
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f, f4, 0).color((float)color5.getRed() / 255, (float)color5.getGreen() / 255, (float)color5.getBlue() / 255, (float)color5.getAlpha() / 255).next();
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f3, f4, 0).color((float)color5.getRed() / 255, (float)color5.getGreen() / 255, (float)color5.getBlue() / 255, (float)color5.getAlpha() / 255).next();
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f3, f2, 0).color((float)color4.getRed() / 255, (float)color4.getGreen() / 255, (float)color4.getBlue() / 255, (float)color4.getAlpha() / 255).next();
-        tessellator.draw();
+        RenderSystem.setShader(ShaderProgramKeys.POSITION_COLOR);
+        bufferBuilder = Tessellator.getInstance().begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f, f2, 0).color((float)color4.getRed() / 255, (float)color4.getGreen() / 255, (float)color4.getBlue() / 255, (float)color4.getAlpha() / 255);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f, f4, 0).color((float)color5.getRed() / 255, (float)color5.getGreen() / 255, (float)color5.getBlue() / 255, (float)color5.getAlpha() / 255);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f3, f4, 0).color((float)color5.getRed() / 255, (float)color5.getGreen() / 255, (float)color5.getBlue() / 255, (float)color5.getAlpha() / 255);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f3, f2, 0).color((float)color4.getRed() / 255, (float)color4.getGreen() / 255, (float)color4.getBlue() / 255, (float)color4.getAlpha() / 255);
+        BufferRenderer.drawWithGlobalProgram(bufferBuilder.end());
         RenderSystem.setShaderColor(1, 1, 1, 1);
         RenderSystem.enableDepthTest();
         RenderSystem.disableBlend();
@@ -265,14 +248,12 @@ public class RenderUtil {
         RenderSystem.defaultBlendFunc();
         RenderSystem.disableDepthTest();
         RenderSystem.setShaderColor((float)color.getRed() / 255, (float)color.getGreen() / 255, (float)color.getBlue() / 255, (float)color.getAlpha() / 255);
-        RenderSystem.setShader(GameRenderer::getPositionProgram);
-        Tessellator tessellator = Tessellator.getInstance();
-        BufferBuilder bufferBuilder = tessellator.getBuffer();
-        bufferBuilder.begin(VertexFormat.DrawMode.TRIANGLE_FAN, VertexFormats.POSITION);
+        RenderSystem.setShader(ShaderProgramKeys.POSITION);
+        BufferBuilder bufferBuilder = Tessellator.getInstance().begin(VertexFormat.DrawMode.TRIANGLE_FAN, VertexFormats.POSITION);
         for (int i = 0; i < 360; i++) {
-            bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), (float)(f + Math.sin(i * Math.PI / 180) * f3), (float)(f2 + Math.cos(i * Math.PI / 180) * f3), 0).next();
+            bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), (float)(f + Math.sin(i * Math.PI / 180) * f3), (float)(f2 + Math.cos(i * Math.PI / 180) * f3), 0);
         }
-        tessellator.draw();
+        BufferRenderer.drawWithGlobalProgram(bufferBuilder.end());
         RenderSystem.setShaderColor(1, 1, 1, 1);
         RenderSystem.enableDepthTest();
         RenderSystem.disableBlend();
@@ -288,21 +269,19 @@ public class RenderUtil {
         GL11.glEnable(2848);
         GL11.glHint(3154, 4354);
         GL11.glLineWidth(0.1f);
-        RenderSystem.setShader(GameRenderer::getPositionProgram);
-        Tessellator tessellator = Tessellator.getInstance();
-        BufferBuilder bufferBuilder = tessellator.getBuffer();
-        bufferBuilder.begin(VertexFormat.DrawMode.TRIANGLE_FAN, VertexFormats.POSITION);
+        RenderSystem.setShader(ShaderProgramKeys.POSITION);
+        BufferBuilder bufferBuilder = Tessellator.getInstance().begin(VertexFormat.DrawMode.TRIANGLE_FAN, VertexFormats.POSITION);
         RenderSystem.setShaderColor((float)color.getRed() / 255, (float)color.getGreen() / 255, (float)color.getBlue() / 255, (float)color.getAlpha() / 255);
         for (int i = 0; i < 90; i++) {
-            bufferBuilder.vertex(f + f5 + Math.sin(i * d / 180.0) * f5 * -1.0, f2 + f5 + Math.cos(i * d / 180.0) * f5 * -1.0, 0.0).next();
+            bufferBuilder.vertex((float)(f + f5 + Math.sin(i * d / 180.0) * f5 * -1.0), (float)(f2 + f5 + Math.cos(i * d / 180.0) * f5 * -1.0), 0.0f);
         }
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f, f4, 0).next();
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f3, f4, 0).next();
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f, f4, 0);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f3, f4, 0);
         for (int i = 90; i < 180; i++) {
-            bufferBuilder.vertex(f3 - f5 + Math.sin(i * d / 180.0f) * f5, f2 + f5 + Math.cos(i * d / 180.0f) * f5, 0.0).next();
+            bufferBuilder.vertex((float)(f3 - f5 + Math.sin(i * d / 180.0f) * f5), (float)(f2 + f5 + Math.cos(i * d / 180.0f) * f5), 0.0f);
         }
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f + f5, f2, 0).next();
-        tessellator.draw();
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f + f5, f2, 0);
+        BufferRenderer.drawWithGlobalProgram(bufferBuilder.end());
         RenderSystem.setShaderColor(1, 1, 1, 1);
         RenderSystem.disableBlend();
         matrixStack.pop();
@@ -314,17 +293,15 @@ public class RenderUtil {
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         RenderSystem.setShaderColor((float)color.getRed() / 255, (float)color.getGreen() / 255, (float)color.getBlue() / 255, (float)color.getAlpha() / 255);
-        RenderSystem.setShader(GameRenderer::getPositionProgram);
-        Tessellator tessellator = Tessellator.getInstance();
-        BufferBuilder bufferBuilder = tessellator.getBuffer();
-        bufferBuilder.begin(VertexFormat.DrawMode.DEBUG_LINES, VertexFormats.POSITION);
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f, f2, 0).next();
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f3, f4, 0).next();
-        tessellator.draw();
-        bufferBuilder.begin(VertexFormat.DrawMode.DEBUG_LINES, VertexFormats.POSITION);
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f, f4, 0).next();
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f3, f2, 0).next();
-        tessellator.draw();
+        RenderSystem.setShader(ShaderProgramKeys.POSITION);
+        BufferBuilder bufferBuilder = Tessellator.getInstance().begin(VertexFormat.DrawMode.DEBUG_LINES, VertexFormats.POSITION);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f, f2, 0);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f3, f4, 0);
+        BufferRenderer.drawWithGlobalProgram(bufferBuilder.end());
+        bufferBuilder = Tessellator.getInstance().begin(VertexFormat.DrawMode.DEBUG_LINES, VertexFormats.POSITION);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f, f4, 0);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f3, f2, 0);
+        BufferRenderer.drawWithGlobalProgram(bufferBuilder.end());
         RenderSystem.setShaderColor(1, 1, 1, 1);
         RenderSystem.disableBlend();
         matrixStack.pop();
@@ -340,20 +317,18 @@ public class RenderUtil {
         GL11.glEnable(2848);
         GL11.glHint(3154, 4354);
         GL11.glLineWidth(0.1f);
-        RenderSystem.setShader(GameRenderer::getPositionProgram);
-        Tessellator tessellator = Tessellator.getInstance();
-        BufferBuilder bufferBuilder = tessellator.getBuffer();
-        bufferBuilder.begin(VertexFormat.DrawMode.TRIANGLE_FAN, VertexFormats.POSITION);
+        RenderSystem.setShader(ShaderProgramKeys.POSITION);
+        BufferBuilder bufferBuilder = Tessellator.getInstance().begin(VertexFormat.DrawMode.TRIANGLE_FAN, VertexFormats.POSITION);
         RenderSystem.setShaderColor((float)color.getRed() / 255, (float)color.getGreen() / 255, (float)color.getBlue() / 255, (float)color.getAlpha() / 255);
         for (int i = 0; i < 90; i++) {
-            bufferBuilder.vertex(f + f5 + Math.sin(i * d / 180) * f5 * -1, f2 + f5 + Math.cos(i * d / 180) * f5 * -1, 0).next();
+            bufferBuilder.vertex((float)(f + f5 + Math.sin(i * d / 180) * f5 * -1), (float)(f2 + f5 + Math.cos(i * d / 180) * f5 * -1), 0.0f);
         }
         for (int i = 90; i < 180; i++) {
-            bufferBuilder.vertex(f + f5 + Math.sin(i * d / 180) * f5 * -1, f4 - f5 + Math.cos(i * d / 180) * f5 * -1, 0).next();
+            bufferBuilder.vertex((float)(f + f5 + Math.sin(i * d / 180) * f5 * -1), (float)(f4 - f5 + Math.cos(i * d / 180) * f5 * -1), 0.0f);
         }
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f3, f4, 0).next();
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f3, f2, 0).next();
-        tessellator.draw();
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f3, f4, 0);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f3, f2, 0);
+        BufferRenderer.drawWithGlobalProgram(bufferBuilder.end());
         RenderSystem.setShaderColor(1, 1, 1, 1);
         RenderSystem.disableBlend();
         matrixStack.pop();
@@ -365,16 +340,14 @@ public class RenderUtil {
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         RenderSystem.setShaderColor((float)color.getRed() / 255, (float)color.getGreen() / 255, (float)color.getBlue() / 255, (float)color.getAlpha() / 255);
-        RenderSystem.setShader(GameRenderer::getPositionProgram);
-        Tessellator tessellator = Tessellator.getInstance();
-        BufferBuilder bufferBuilder = tessellator.getBuffer();
-        bufferBuilder.begin(VertexFormat.DrawMode.DEBUG_LINE_STRIP, VertexFormats.POSITION);
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f, f2, 0).next();
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f, f4, 0).next();
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f3, f4, 0).next();
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f3, f2, 0).next();
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f, f2, 0).next();
-        tessellator.draw();
+        RenderSystem.setShader(ShaderProgramKeys.POSITION);
+        BufferBuilder bufferBuilder = Tessellator.getInstance().begin(VertexFormat.DrawMode.DEBUG_LINE_STRIP, VertexFormats.POSITION);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f, f2, 0);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f, f4, 0);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f3, f4, 0);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f3, f2, 0);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f, f2, 0);
+        BufferRenderer.drawWithGlobalProgram(bufferBuilder.end());
         RenderSystem.setShaderColor(1, 1, 1, 1);
         RenderSystem.disableBlend();
         matrixStack.pop();
@@ -386,15 +359,13 @@ public class RenderUtil {
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         RenderSystem.setShaderColor((float)color.getRed() / 255, (float)color.getGreen() / 255, (float)color.getBlue() / 255, (float)color.getAlpha() / 255);
-        RenderSystem.setShader(GameRenderer::getPositionProgram);
-        Tessellator tessellator = Tessellator.getInstance();
-        BufferBuilder bufferBuilder = tessellator.getBuffer();
-        bufferBuilder.begin(VertexFormat.DrawMode.DEBUG_LINES, VertexFormats.POSITION);
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f, f2, 0).next();
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f + 2.5f, f2 + 2.5f * f3, 0).next();
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f + 5.0f, f2, 0).next();
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f + 2.5f, f2 + 2.5f * f3, 0).next();
-        tessellator.draw();
+        RenderSystem.setShader(ShaderProgramKeys.POSITION);
+        BufferBuilder bufferBuilder = Tessellator.getInstance().begin(VertexFormat.DrawMode.DEBUG_LINES, VertexFormats.POSITION);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f, f2, 0);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f + 2.5f, f2 + 2.5f * f3, 0);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f + 5.0f, f2, 0);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f + 2.5f, f2 + 2.5f * f3, 0);
+        BufferRenderer.drawWithGlobalProgram(bufferBuilder.end());
         RenderSystem.setShaderColor(1, 1, 1, 1);
         RenderSystem.disableBlend();
         matrixStack.pop();
@@ -403,16 +374,14 @@ public class RenderUtil {
     public static void renderShaderRect(MatrixStack matrixStack, Color color, Color color2, Color color3, Color color4, float f, float f2, float f3, float f4, float f5, float f6) {
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
-        Tessellator tessellator = Tessellator.getInstance();
-        BufferBuilder bufferBuilder = tessellator.getBuffer();
-        bufferBuilder.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION);
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f - 10, f2 - 10, 0).next();
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f - 10, f2 + f4 + 20, 0).next();
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f + f3 + 20, f2 + f4 + 20, 0).next();
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f + f3 + 20, f2 - 10, 0).next();
+        BufferBuilder bufferBuilder = Tessellator.getInstance().begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f - 10, f2 - 10, 0);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f - 10, f2 + f4 + 20, 0);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f + f3 + 20, f2 + f4 + 20, 0);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f + f3 + 20, f2 - 10, 0);
         shader.setParameters(f, f2, f3, f4, f5, f6, color, color2, color3, color4);
         shader.use();
-        tessellator.draw();
+        BufferRenderer.drawWithGlobalProgram(bufferBuilder.end());
         RenderSystem.disableBlend();
     }
 
@@ -425,41 +394,39 @@ public class RenderUtil {
         RenderSystem.enableBlend();
         RenderSystem.disableDepthTest();
         RenderSystem.setShaderColor((float)color.getRed() / 255, (float)color.getGreen() / 255, (float)color.getBlue() / 255, (float)color.getAlpha() / 255);
-        RenderSystem.setShader(GameRenderer::getPositionProgram);
-        Tessellator tessellator = Tessellator.getInstance();
-        BufferBuilder bufferBuilder = tessellator.getBuffer();
-        bufferBuilder.begin(VertexFormat.DrawMode.TRIANGLE_STRIP, VertexFormats.POSITION);
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f, f2, f3).next();
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f, f2, f3).next();
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f, f2, f3).next();
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f, f2, f6).next();
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f, f5, f3).next();
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f, f5, f6).next();
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f, f5, f6).next();
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f, f2, f6).next();
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f4, f5, f6).next();
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f4, f2, f6).next();
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f4, f2, f6).next();
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f4, f2, f3).next();
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f4, f5, f6).next();
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f4, f5, f3).next();
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f4, f5, f3).next();
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f4, f2, f3).next();
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f, f5, f3).next();
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f, f2, f3).next();
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f, f2, f3).next();
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f4, f2, f3).next();
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f, f2, f6).next();
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f4, f2, f6).next();
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f4, f2, f6).next();
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f, f5, f3).next();
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f, f5, f3).next();
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f, f5, f6).next();
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f4, f5, f3).next();
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f4, f5, f6).next();
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f4, f5, f6).next();
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f4, f5, f6).next();
-        tessellator.draw();
+        RenderSystem.setShader(ShaderProgramKeys.POSITION);
+        BufferBuilder bufferBuilder = Tessellator.getInstance().begin(VertexFormat.DrawMode.TRIANGLE_STRIP, VertexFormats.POSITION);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f, f2, f3);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f, f2, f3);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f, f2, f3);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f, f2, f6);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f, f5, f3);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f, f5, f6);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f, f5, f6);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f, f2, f6);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f4, f5, f6);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f4, f2, f6);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f4, f2, f6);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f4, f2, f3);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f4, f5, f6);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f4, f5, f3);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f4, f5, f3);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f4, f2, f3);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f, f5, f3);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f, f2, f3);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f, f2, f3);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f4, f2, f3);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f, f2, f6);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f4, f2, f6);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f4, f2, f6);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f, f5, f3);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f, f5, f3);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f, f5, f6);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f4, f5, f3);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f4, f5, f6);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f4, f5, f6);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f4, f5, f6);
+        BufferRenderer.drawWithGlobalProgram(bufferBuilder.end());
         RenderSystem.setShaderColor(1, 1, 1, 1);
         RenderSystem.enableDepthTest();
         RenderSystem.disableBlend();
@@ -470,27 +437,25 @@ public class RenderUtil {
         RenderSystem.enableBlend();
         RenderSystem.disableDepthTest();
         RenderSystem.setShaderColor((float)color.getRed() / 255, (float)color.getGreen() / 255, (float)color.getBlue() / 255, (float)color.getAlpha() / 255);
-        RenderSystem.setShader(GameRenderer::getPositionProgram);
-        Tessellator tessellator = Tessellator.getInstance();
-        BufferBuilder bufferBuilder = tessellator.getBuffer();
-        bufferBuilder.begin(VertexFormat.DrawMode.DEBUG_LINE_STRIP, VertexFormats.POSITION);
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f, f2, f3).next();
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f, f2, f6).next();
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f4, f2, f6).next();
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f4, f2, f3).next();
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f, f2, f3).next();
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f, f5, f3).next();
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f, f5, f6).next();
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f, f2, f6).next();
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f4, f2, f6).next();
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f4, f5, f6).next();
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f, f5, f6).next();
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f4, f5, f6).next();
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f4, f5, f3).next();
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f4, f2, f3).next();
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f4, f5, f3).next();
-        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f, f5, f3).next();
-        tessellator.draw();
+        RenderSystem.setShader(ShaderProgramKeys.POSITION);
+        BufferBuilder bufferBuilder = Tessellator.getInstance().begin(VertexFormat.DrawMode.DEBUG_LINE_STRIP, VertexFormats.POSITION);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f, f2, f3);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f, f2, f6);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f4, f2, f6);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f4, f2, f3);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f, f2, f3);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f, f5, f3);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f, f5, f6);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f, f2, f6);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f4, f2, f6);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f4, f5, f6);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f, f5, f6);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f4, f5, f6);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f4, f5, f3);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f4, f2, f3);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f4, f5, f3);
+        bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), f, f5, f3);
+        BufferRenderer.drawWithGlobalProgram(bufferBuilder.end());
         RenderSystem.setShaderColor(1, 1, 1, 1);
         RenderSystem.enableDepthTest();
         RenderSystem.disableBlend();
@@ -502,15 +467,13 @@ public class RenderUtil {
         RenderSystem.disableDepthTest();
         RenderSystem.disableCull();
         RenderSystem.setShaderColor((float)color.getRed() / 255, (float)color.getGreen() / 255, (float)color.getBlue() / 255, (float)color.getAlpha() / 255);
-        RenderSystem.setShader(GameRenderer::getPositionProgram);
+        RenderSystem.setShader(ShaderProgramKeys.POSITION);
         RenderSystem.defaultBlendFunc();
-        Tessellator tessellator = Tessellator.getInstance();
-        BufferBuilder bufferBuilder = tessellator.getBuffer();
-        bufferBuilder.begin(VertexFormat.DrawMode.DEBUG_LINE_STRIP, VertexFormats.POSITION);
+        BufferBuilder bufferBuilder = Tessellator.getInstance().begin(VertexFormat.DrawMode.DEBUG_LINE_STRIP, VertexFormats.POSITION);
         for (int i = 0; i <= 100; ++i) {
-            bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), (float)(f + f4 * Math.cos(i * d / 100)), f2, (float)(f3 + f4 * Math.sin(i * d / 100))).next();
+            bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), (float)(f + f4 * Math.cos(i * d / 100)), f2, (float)(f3 + f4 * Math.sin(i * d / 100)));
         }
-        tessellator.draw();
+        BufferRenderer.drawWithGlobalProgram(bufferBuilder.end());
         RenderSystem.setShaderColor(1, 1, 1, 1);
         RenderSystem.enableCull();
         RenderSystem.enableDepthTest();
@@ -523,14 +486,12 @@ public class RenderUtil {
         RenderSystem.disableCull();
         RenderSystem.lineWidth(1);
         RenderSystem.setShaderColor((float)color.getRed() / 255, (float)color.getGreen() / 255, (float)color.getBlue() / 255, (float)color.getAlpha() / 255);
-        RenderSystem.setShader(GameRenderer::getPositionProgram);
-        Tessellator tessellator = Tessellator.getInstance();
-        BufferBuilder bufferBuilder = tessellator.getBuffer();
-        bufferBuilder.begin(VertexFormat.DrawMode.DEBUG_LINE_STRIP, VertexFormats.POSITION);
+        RenderSystem.setShader(ShaderProgramKeys.POSITION);
+        BufferBuilder bufferBuilder = Tessellator.getInstance().begin(VertexFormat.DrawMode.DEBUG_LINE_STRIP, VertexFormats.POSITION);
         for (Vec3d vec3d : arrayList) {
-            bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), (float)vec3d.x, (float)vec3d.y, (float)vec3d.z).next();
+            bufferBuilder.vertex(matrixStack.peek().getPositionMatrix(), (float)vec3d.x, (float)vec3d.y, (float)vec3d.z);
         }
-        tessellator.draw();
+        BufferRenderer.drawWithGlobalProgram(bufferBuilder.end());
         RenderSystem.setShaderColor(1, 1, 1, 1);
         RenderSystem.enableCull();
         RenderSystem.enableDepthTest();
@@ -611,6 +572,6 @@ public class RenderUtil {
     }
 
     private static double lerpTickDelta(double d, double d2) {
-        return d2 + (d - d2) * MinecraftClient.getInstance().getTickDelta();
+        return d2 + (d - d2) * MinecraftClient.getInstance().getRenderTickCounter().getTickDelta(true);
     }
 }

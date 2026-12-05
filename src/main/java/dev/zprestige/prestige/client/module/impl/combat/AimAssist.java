@@ -95,7 +95,7 @@ public class AimAssist extends Module {
         }
         Vec3d vec3d = target.getEyePos();
         double d = vec3d.y - getHeight(target.getHeight());
-        BlockHitResult raycast = getMc().world.raycast(new RaycastContext(getMc().player.getCameraPosVec(getMc().getTickDelta()), new Vec3d(vec3d.x, d, vec3d.z), RaycastContext.ShapeType.OUTLINE, RaycastContext.FluidHandling.ANY, getMc().player));
+        BlockHitResult raycast = getMc().world.raycast(new RaycastContext(getMc().player.getCameraPosVec(getMc().getRenderTickCounter().getTickDelta(true)), new Vec3d(vec3d.x, d, vec3d.z), RaycastContext.ShapeType.OUTLINE, RaycastContext.FluidHandling.ANY, getMc().player));
         if (raycast.getType() == HitResult.Type.BLOCK) {
             visibleTime.setValue();
             visibleTimer.reset();
@@ -120,7 +120,7 @@ public class AimAssist extends Module {
         Entity entity = null;
         double d = Double.MAX_VALUE;
         for (Entity entity2 : getMc().world.getEntities()) {
-            if (isEntityValid(entity2) && Prestige.Companion.getAntiBotManager().isNotBot(entity2) && (entity2 instanceof PlayerEntity player && !Prestige.Companion.getSocialsManager().isFriend(player.getEntityName()))) {
+            if (isEntityValid(entity2) && Prestige.Companion.getAntiBotManager().isNotBot(entity2) && (entity2 instanceof PlayerEntity player && !Prestige.Companion.getSocialsManager().isFriend(player.getName().getString()))) {
                 Vec3d vec3d = entity2.getEyePos();
                 double d2 = vec3d.y - getHeight(entity2.getHeight());
                 double d3 = getMc().player.squaredDistanceTo(vec3d.x, d2, vec3d.z);
@@ -153,7 +153,7 @@ public class AimAssist extends Module {
         if (target == null) {
             string = "";
         } else if (target instanceof PlayerEntity) {
-            string = target.getEntityName();
+            string = target.getName().getString();
         } else {
             string = "Crystal";
         }

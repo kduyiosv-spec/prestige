@@ -3,6 +3,7 @@ package dev.zprestige.prestige.api.mixin;
 import com.mojang.datafixers.util.Pair;
 import net.minecraft.util.hit.HitResult;
 import dev.zprestige.prestige.client.event.impl.TiltEvent;
+import net.minecraft.util.profiler.Profilers;
 import org.spongepowered.asm.mixin.injection.callback.LocalCapture;
 import dev.zprestige.prestige.client.shader.GlProgram;
 import dev.zprestige.prestige.client.event.impl.FloatingItemEvent;
@@ -14,6 +15,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import dev.zprestige.prestige.client.util.impl.RenderHelper;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.client.render.RenderTickCounter;
 import org.spongepowered.asm.mixin.Overwrite;
 import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.math.Vec3d;
@@ -64,9 +66,9 @@ public class MixinGameRenderer
         if (entity == null || client.world == null) {
             return;
         }
-        client.getProfiler().push("pick");
+        Profilers.get().push("pick");
         client.targetedEntity = null;
-        double n2 = client.interactionManager.getReachDistance();
+        double n2 = client.player.getBlockInteractionRange();
         boolean invoke = false;
         if (!Prestige.Companion.getSelfDestructed()) {
             ReachEvent event = new ReachEvent(0);
@@ -79,7 +81,7 @@ public class MixinGameRenderer
         boolean b = false;
         double n3 = n2;
         double n4;
-        if (!client.interactionManager.hasExtendedReach()) {
+        if (!client.player.getAbilities().creativeMode) {
             if (n3 > 3.0 && !invoke) {
                 b = true;
             }
@@ -104,22 +106,22 @@ public class MixinGameRenderer
                 }
             }
         }
-        client.getProfiler().pop();
+        Profilers.get().pop();
     }
     
-    @Inject(at = { @At(value = "FIELD", target = "Lnet/minecraft/client/render/GameRenderer;renderHand:Z", opcode = 180, ordinal = 0) }, method = { "renderWorld" })
-    void render3dHook(float n, long n2, MatrixStack matrixStack, CallbackInfo callbackInfo) {
+    @Inject(at = { @At("TAIL") }, method = { "renderWorld" })
+    void render3dHook(RenderTickCounter tickCounter, CallbackInfo callbackInfo) {
         if (!Prestige.Companion.getSelfDestructed()) {
             RenderHelper.getProjectionMatrix().set(RenderSystem.getProjectionMatrix());
             RenderHelper.getModelViewMatrix().set(RenderSystem.getModelViewMatrix());
-            RenderHelper.getPositionMatrix().set(matrixStack.peek().getPositionMatrix());
+            RenderHelper.getPositionMatrix().set(new MatrixStack().peek().getPositionMatrix());
         }
     }
     
-    @Inject(at = { @At(value = "INVOKE", target = "Lnet/minecraft/util/profiler/Profiler;swap(Ljava/lang/String;)V", ordinal = 1) }, method = { "renderWorld" }, cancellable = true)
-    void renderWorld(float n, long n2, MatrixStack matrixStack, CallbackInfo callbackInfo) {
+    @Inject(at = { @At("TAIL") }, method = { "renderWorld" }, cancellable = true)
+    void renderWorld(RenderTickCounter tickCounter, CallbackInfo callbackInfo) {
         if (!Prestige.Companion.getSelfDestructed()) {
-            if (new Render3DEvent(matrixStack, n).invoke()) {
+            if (new Render3DEvent(new MatrixStack(), tickCounter.getTickDelta(true)).invoke()) {
                 callbackInfo.cancel();
             }
         }
@@ -132,11 +134,6 @@ public class MixinGameRenderer
             event.invoke();
             floatingItemTimeLeft -= event.getSpeed();
         }
-    }
-
-    @Inject(method = "loadPrograms", at = @At(value = "INVOKE", target = "Ljava/util/List;add(Ljava/lang/Object;)Z", ordinal = 0), locals = LocalCapture.CAPTURE_FAILHARD)
-    void loadAllTheShaders(ResourceFactory factory, CallbackInfo ci, List<Pair<ShaderProgram, Consumer<ShaderProgram>>> shadersToLoad) {
-        GlProgram.forEachProgram(loader -> shadersToLoad.add(new Pair<>(loader.getLeft().apply(factory), loader.getRight())));
     }
 
     @Inject(at = { @At("HEAD") }, method = { "tiltViewWhenHurt" }, cancellable = true)

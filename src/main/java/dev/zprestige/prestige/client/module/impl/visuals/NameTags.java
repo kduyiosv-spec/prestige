@@ -38,9 +38,9 @@ extends Module {
         for (PlayerEntity player : getMc().world.getPlayers()) {
             AntiBotManager antiBotManager = Prestige.Companion.getAntiBotManager();
             if (antiBotManager.isNotBot(player)) {
-                double d = player.prevX + (player.getX() - player.prevX) * getMc().getTickDelta();
-                double d2 = player.prevY + (player.getY() - player.prevY) * getMc().getTickDelta();
-                double d3 = player.prevZ + (player.getZ() - player.prevZ) * getMc().getTickDelta();
+                double d = player.prevX + (player.getX() - player.prevX) * getMc().getRenderTickCounter().getTickDelta(true);
+                double d2 = player.prevY + (player.getY() - player.prevY) * getMc().getRenderTickCounter().getTickDelta(true);
+                double d3 = player.prevZ + (player.getZ() - player.prevZ) * getMc().getRenderTickCounter().getTickDelta(true);
                 Vec3d vec3d = new Vec3d(d, d2 + 2, d3);
                 Vector4d vector4d = null;
                 vec3d = RenderUtil.worldSpaceToScreenSpace(new Vec3d(vec3d.x, vec3d.y, vec3d.z));
@@ -63,7 +63,7 @@ extends Module {
                 RenderUtil.renderRoundedRect(f7, f4, f7 + f, f4 + f2, new Color(12, 12, 12), 4);
                 PlayerListEntry playerListEntry = getMc().getNetworkHandler().getPlayerListEntry(player.getUuid());
                 if (getMc().getNetworkHandler().getPlayerListEntry(player.getUuid()) == null) continue;
-                RenderUtil.renderTexturedQuad(playerListEntry.getSkinTexture(), f7 + 2.5f, f4 + 2.5f, 0, 15, 15, 15, 15, 120, 120);
+                RenderUtil.renderTexturedQuad(playerListEntry.getSkinTextures().texture(), f7 + 2.5f, f4 + 2.5f, 0, 15, 15, 15, 15, 120, 120);
                 float f8 = MathUtil.findMiddleValue((player.getHealth() + player.getAbsorptionAmount()) / 20, 0, 1);
                 float f9 = MathUtil.findMiddleValue(f8, 0, 1);
                 float f10 = MathUtil.findMiddleValue(1 - f8, 0, 1);
@@ -79,12 +79,12 @@ extends Module {
                 String string = String.valueOf((float) Math.ceil(player.getHealth() + player.getAbsorptionAmount()));
                 font.drawString(string, f7 + f - font.getStringWidth(string) - 2.5f, f4 + 6, Color.WHITE);
                 Color color;
-                if (Prestige.Companion.getSocialsManager().isFriend(player.getEntityName())) {
+                if (Prestige.Companion.getSocialsManager().isFriend(player.getName().getString())) {
                     color = new Color(0, 255, 255);
                 } else {
-                    color = Prestige.Companion.getSocialsManager().isEnemy(player.getEntityName()) ? new Color(255, 0, 0) : Color.WHITE;
+                    color = Prestige.Companion.getSocialsManager().isEnemy(player.getName().getString()) ? new Color(255, 0, 0) : Color.WHITE;
                 }
-                font.drawString(player.getEntityName(), f7 + 20, f4 - 1, color);
+                font.drawString(player.getName().getString(), f7 + 20, f4 - 1, color);
             }
         }
     }

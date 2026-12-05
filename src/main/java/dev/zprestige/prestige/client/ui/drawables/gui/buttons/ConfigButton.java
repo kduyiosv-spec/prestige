@@ -28,8 +28,8 @@ public class ConfigButton extends Drawable {
         this.description = string2;
         this.owner = string3;
         this.sessionCheck = bl;
-        this.downloadTexture = new Identifier("prestige", "icons/download.png");
-        this.deleteTexture = new Identifier("prestige", "icons/delete.png");
+        this.downloadTexture = Identifier.of("prestige", "icons/download.png");
+        this.deleteTexture = Identifier.of("prestige", "icons/delete.png");
     }
 
     @Override

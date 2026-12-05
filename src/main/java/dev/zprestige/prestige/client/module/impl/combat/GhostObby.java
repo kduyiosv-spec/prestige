@@ -8,6 +8,7 @@ import dev.zprestige.prestige.client.util.impl.BlockUtil;
 import dev.zprestige.prestige.client.util.impl.InventoryUtil;
 import dev.zprestige.prestige.client.util.impl.TimerUtil;
 import net.minecraft.block.Blocks;
+import net.minecraft.component.DataComponentTypes;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
@@ -28,7 +29,7 @@ public class GhostObby extends Module {
         if (!field559.delay(200)) {
             return;
         }
-        if (getMc().player.getMainHandStack().isFood() || getMc().player.getMainHandStack().isStackable()) {
+        if (getMc().player.getMainHandStack().contains(DataComponentTypes.FOOD) || getMc().player.getMainHandStack().isStackable()) {
             return;
         }
         if (GLFW.glfwGetMouseButton(getMc().getWindow().getHandle(), 1) != 1) {

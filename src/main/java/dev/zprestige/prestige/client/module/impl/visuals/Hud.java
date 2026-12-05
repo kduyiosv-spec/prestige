@@ -52,7 +52,7 @@ public class Hud extends Module {
         prevHealth = health;
         idk = healthval;
         animation = new Animation(500, false, Easing.BACK_IN_OUT);
-        watermarkTexture = new Identifier("prestige", "icons/logo.png");
+        watermarkTexture = Identifier.of("prestige", "icons/logo.png");
     }
 
     @EventListener
@@ -80,8 +80,8 @@ public class Hud extends Module {
                 }
                 RenderUtil.renderRoundedRect(f3, f4, f3 + f, f4 + f2, new Color(14, 14, 14), 5);
                 if (player != null) {
-                    playerTexture = this.getMc().getNetworkHandler().getPlayerListEntry(player.getUuid()).getSkinTexture();
-                    name = player.getEntityName();
+                    playerTexture = this.getMc().getNetworkHandler().getPlayerListEntry(player.getUuid()).getSkinTextures().texture();
+                    name = player.getName().getString();
                     health = (float)Math.ceil(player.getHealth() + player.getAbsorptionAmount());
                     healthval = MathUtil.findMiddleValue((player.getHealth() + player.getAbsorptionAmount()) / 24, 0, 1);
                     items = player.getArmorItems();

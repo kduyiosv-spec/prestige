@@ -12,13 +12,18 @@ import net.minecraft.block.Blocks;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.PlayerListEntry;
 import net.minecraft.client.world.ClientWorld;
+import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentHelper;
+import net.minecraft.enchantment.Enchantments;
 import net.minecraft.entity.DamageUtil;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.registry.Registry;
+import net.minecraft.registry.RegistryKeys;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.*;
@@ -28,6 +33,8 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.RaycastContext;
 import net.minecraft.world.explosion.Explosion;
+import net.minecraft.world.explosion.ExplosionBehavior;
+import net.minecraft.world.explosion.ExplosionImpl;
 
 //#SKIDDED
 public class DamageManager implements MC {
@@ -41,7 +48,7 @@ public class DamageManager implements MC {
 
     @EventListener
     public void event(OnJoinEvent event) {
-        explosion = new Explosion(getMc().world, null, 0, 0, 0, 6, false, Explosion.DestructionType.DESTROY);
+        explosion = new ExplosionImpl(null, null, null, new ExplosionBehavior(), Vec3d.ZERO, 6, false, Explosion.DestructionType.DESTROY);
         raycastContext = new RaycastContext(null, null, RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.ANY, getMc().player);
         Prestige.Companion.getProtectionManager().method1788();
     }
@@ -65,7 +72,7 @@ public class DamageManager implements MC {
         double damage = ((impact * impact + impact) / 2 * 7 * (6 * 2) + 1);
 
         damage = getDamageForDifficulty(damage);
-        damage = DamageUtil.getDamageLeft((float) damage, (float) player.getArmor(), (float) player.getAttributeInstance(EntityAttributes.GENERIC_ARMOR_TOUGHNESS).getValue());
+        damage = applyArmorReduction((float) damage, (float) player.getArmor(), (float) player.getAttributeInstance(EntityAttributes.ARMOR_TOUGHNESS).getValue());
         damage = resistanceReduction(player, damage);
 
         ((IExplosion) explosion).set(crystal, 6, false);
@@ -159,20 +166,38 @@ public class DamageManager implements MC {
         return damage < 0 ? 0 : damage;
     }
 
-    private double blastProtReduction(Entity player, double damage, Explosion explosion) {
-        int protLevel = EnchantmentHelper.getProtectionAmount(player.getArmorItems(), getMc().world.getDamageSources().explosion(explosion));
+    private double blastProtReduction(LivingEntity player, double damage, Explosion explosion) {
+        int protLevel = getProtectionAmount(player, true);
         if (protLevel > 20) protLevel = 20;
 
         damage *= (1 - (protLevel / 25.0));
         return damage < 0 ? 0 : damage;
     }
 
-    private double normalProtReduction(Entity player, double damage) {
-        int protLevel = EnchantmentHelper.getProtectionAmount(player.getArmorItems(), getMc().world.getDamageSources().generic());
+    private double normalProtReduction(LivingEntity player, double damage) {
+        int protLevel = getProtectionAmount(player, false);
         if (protLevel > 20) protLevel = 20;
 
         damage *= (1 - (protLevel / 25.0));
         return damage < 0 ? 0 : damage;
+    }
+
+    private int getProtectionAmount(LivingEntity player, boolean explosionDamage) {
+        Registry<Enchantment> registry = getMc().world.getRegistryManager().getOrThrow(RegistryKeys.ENCHANTMENT);
+        int protLevel = 0;
+        for (ItemStack stack : player.getArmorItems()) {
+            protLevel = Math.max(protLevel, EnchantmentHelper.getLevel(registry.getOrThrow(Enchantments.PROTECTION), stack));
+            if (explosionDamage) {
+                protLevel = Math.max(protLevel, EnchantmentHelper.getLevel(registry.getOrThrow(Enchantments.BLAST_PROTECTION), stack) * 2);
+            }
+        }
+        return protLevel;
+    }
+
+    private float applyArmorReduction(float damage, float armor, float armorToughness) {
+        float f = 2.0f + armorToughness / 4.0f;
+        float g = MathHelper.clamp(armor - damage / f, armor * 0.2f, 20.0f);
+        return damage * (1.0f - g / 25.0f);
     }
 
     public double anchorDamage(LivingEntity player, Vec3d anchor) {
@@ -189,7 +214,7 @@ public class DamageManager implements MC {
         double modDistance = Math.sqrt(player.squaredDistanceTo(bed));
         if (modDistance > 10) return 0;
 
-        double exposure = Explosion.getExposure(bed, player);
+        double exposure = getExposure(bed, player, false, raycastContext, null, false);
         double impact = (1.0 - (modDistance / 10.0)) * exposure;
         double damage = (impact * impact + impact) / 2 * 7 * (5 * 2) + 1;
 
@@ -200,7 +225,7 @@ public class DamageManager implements MC {
         damage = resistanceReduction(player, damage);
 
         // Reduce by armour
-        damage = DamageUtil.getDamageLeft((float) damage, (float) player.getArmor(), (float) player.getAttributeInstance(EntityAttributes.GENERIC_ARMOR_TOUGHNESS).getValue());
+        damage = applyArmorReduction((float) damage, (float) player.getArmor(), (float) player.getAttributeInstance(EntityAttributes.ARMOR_TOUGHNESS).getValue());
 
         // Reduce by enchants
         ((IExplosion)explosion).set(bed, 5, true);

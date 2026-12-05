@@ -55,7 +55,7 @@ public class LoginScreen extends DrawableScreen {
         RenderUtil.renderColoredQuad(f4 + f2 / 2 + 60, f5 + 65, f4 + f2 / 2 + 80, f5 + 85, new Color(12, 12, 12));
         RenderUtil.renderColoredRectangleOutline(f4 + f2 / 2 + 60, f5 + 65, f4 + f2 / 2 + 80, f5 + 85, new Color(9, 9, 9));
         color = active ? Color.WHITE : new Color(50, 50, 50);
-        RenderUtil.renderTexturedRect(f4 + f2 / 2 + 62.5f, f5 + 67.5f, 15, 15, new Identifier("prestige", "icons/categories/visual.png"), color);
+        RenderUtil.renderTexturedRect(f4 + f2 / 2 + 62.5f, f5 + 67.5f, 15, 15, Identifier.of("prestige", "icons/categories/visual.png"), color);
         if (isInsideReveal(n, n2)) {
             RenderUtil.renderColoredQuad(f4 + f2 / 2 + 60, f5 + 65, f4 + f2 / 2 + 80, f5 + 85, new Color(0, 0, 0, 50));
         }

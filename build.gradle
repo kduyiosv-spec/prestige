@@ -10,6 +10,10 @@ base {
     archivesName = project.archives_base_name
 }
 
+loom {
+    accessWidenerPath = file("src/main/resources/prestige.accesswidener")
+}
+
 repositories {
     // Add repositories to retrieve artifacts from in here.
 }
@@ -27,7 +31,7 @@ dependencies {
     annotationProcessor('org.projectlombok:lombok:1.18.30')
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
 
-    compileOnly files("lib/annotations-1.0.6.jar")
+    compileOnly 'org.jetbrains:annotations:24.0.1'
 }
 
 processResources {
